@@ -1,6 +1,6 @@
 ---
 name: comad-image
-description: Codex CLI의 `/imagen` 기능으로 이미지를 생성한다. 트리거 — 한국어 "이미지 만들어줘, 그림 생성해줘, 이미지 그려줘, 썸네일 만들어, 로고 만들어줘, 일러스트 그려줘, 포스터 만들어, 프로필 이미지, 배너 만들어, 아이콘 만들어, 표지 이미지, 그림 하나 뽑아줘, 이미지 좀 만들어봐, 비주얼 만들어줘"; 영어 "image generate, create image, make thumbnail, make logo, make illustration, draw image, render image". 7 모드 자동 감지 (PORTRAIT / LANDSCAPE / OBJECT / ILLUSTRATION / THUMBNAIL / LOGO / CONCEPTUAL) · image-studio 시스템 프롬프트 내면화 · 후처리 금지 가드 · SHA1 검증. 저장 경로 `{git-root|pwd}/images/YYYY-MM-DD/{slug}-NN.png`. 코드 생성 요청 ("함수 만들어줘" 같은) 에는 트리거 안 함 — 그건 `/pumasi` 또는 `/comad-parallel` 이 담당.
+description: "Codex CLI /imagen 으로 이미지 생성 — 7 모드 자동 감지(PORTRAIT/LANDSCAPE/OBJECT/ILLUSTRATION/THUMBNAIL/LOGO/CONCEPTUAL), 후처리 금지, SHA1 검증, 저장 {git-root|pwd}/images/YYYY-MM-DD/. 트리거: 이미지 만들어줘, 그림 그려줘, 썸네일·로고·일러스트·포스터·배너·아이콘 만들어, create image, make thumbnail, make logo."
 credits: ported from gptaku-plugins/pumasi/pumasi-image v1.7.2 (internalized into comad-world). 내부 구조는 동일 · 경로/브랜딩만 comad 화.
 ---
 
@@ -55,7 +55,7 @@ codex features enable image_generation
 |------|-----------|
 | MODE_A_PORTRAIT | "프로필", "인물", "얼굴", "초상" |
 | MODE_B_LANDSCAPE | "풍경", "배경", "자연", "도시", "바다", "산" |
-| MODE_C_OBJECT | "제품", "물건", "아이템", "상품" |
+| MODE_C_OBJECT | "제품", "물건", "아이템", "상품" |  ← 상세페이지/이커머스 맥락이면 `references/ecommerce-product-shot.md` 카테고리별 라이팅 프리셋 주입 + 효능 암시 가짜 인증/수치 합성 금지(법적가드)
 | MODE_D_ILLUSTRATION | "일러스트", "그림", "아트", "드로잉" |
 | MODE_E_THUMBNAIL | "썸네일", "커버", "대표이미지", "유튜브" |
 | MODE_F_LOGO | "로고", "브랜드", "심볼", "아이콘" |
@@ -120,6 +120,17 @@ codex features enable image_generation
 3. 사용자 선택 값 (비율·퀄리티·의도 3개) 을 Technical Specifications / Anti-Patterns 섹션에 반영
 4. 비율·퀄리티 자연어 힌트를 Technical Specifications 에 삽입 (keyword-mapping.md 참조)
 5. **한국어 요청인 경우 prompt-patterns.md §5 한국 감성 키워드 1-2개 강제 삽입**
+
+**taste 연동 (2026-07-10)** — 미감이 중요한 모드(LOGO/THUMBNAIL/CONCEPTUAL, 또는 브랜드·히어로·포스터 맥락)면 comad-taste **S0** 를 먼저 수행한다:
+1. `comad-taste/references/design-dna.md` 에서 아키타입 1개 선택 → 색·타입·anti 토큰을 Output Template 의 Style/Anti-Patterns 섹션에 삽입 (DESIGN.md 있으면 `design-md-bridge.md` 병합 규칙).
+2. swipe 코퍼스 검색(`swipe-search.mjs`)으로 레퍼런스 2~4장 선별 → `imagen-ref.sh` 의 `-i` 로 직접 주입 가능 (Step 6b 재사용).
+
+**공냥 킷 연동 (2026-07-12, vendor `d1cd1dd`)** — 다음 경우엔 위 image-studio 영문 경로 **대신** `~/.claude/skills/image-prompt/SKILL.md`(gongnyang-prompt-kit, gpt-image-2 전용 한국어 컴파일러)로 프롬프트를 컴파일한다:
+- **이미지 안에 한글/텍스트가 들어가는 모든 요청** (Text-in-image 가드·중복 텍스트 방지 규칙이 킷에 내장)
+- **그래픽 디자인 카테고리**: 포스터(C3)·제품 도감(C4)·캠페인(C5)·인포그래픽(C6)·카드뉴스(C7)·아이콘(C9)·만화(C10)·시네마틱 키아트(C11)·슬라이드(C12)·홍보판촉물(P1~P8)
+- 모드 매핑: PORTRAIT 화보톤→C1 · OBJECT 광고컷→C2/C4 · THUMBNAIL→C11/C3 · CONCEPTUAL→C11+concept-axes. 순수 사진 단품(인물/풍경/오브젝트, 텍스트 없음)은 기존 image-studio 경로 유지.
+- **검증 게이트 (공냥 경로 한정)**: 프롬프트 파일 저장 후 `node ~/.claude/skills/image-prompt/scripts/check_prompt.mjs <파일>` 실행 → `ok:true` 확인 후에만 imagen.sh 호출. 실패 시 errors 를 반영해 재컴파일 (영문 image-studio 프롬프트에는 이 검증기를 적용하지 않는다 — 한국어 규칙 전용).
+- taste S0 와 병행 시: design-dna 아키타입 토큰은 `comad-taste/references/gongnyang-bridge.md` 의 룩 프리셋 매핑을 따라 킷의 Color grading/Texture 슬롯에 병합.
 
 프롬프트 파일을 다음 경로에 저장:
 ```
@@ -187,12 +198,25 @@ bash "$HOME/.claude/skills/comad-image/scripts/imagen.sh" \
 3. 후처리 금지 가드 문구를 프롬프트 끝에 자동 추가
 4. SHA1 일치 검증
 
+### Step 6b: 레퍼런스 기반 생성 (제품 SKU 일관성) — `imagen-ref.sh`
+
+동일 제품을 **여러 컷에서 같은 디자인으로** 뽑아야 할 때(상세페이지 등). 검증됨(2026-06-02).
+
+```bash
+bash "$HOME/.claude/skills/comad-image/scripts/imagen-ref.sh" \
+  "{prompt_file}" "{target_path}" "{reference_sheet.png}" [ref2.png ...]
+```
+
+워크플로우: ①단일 생성으로 멀티앵글 **레퍼런스 시트** 1장(`imagen.sh`) → ②그 시트를 `-i` 로 물려 사용장면·각도·디테일컷 파생. 텍스트만 쓰면 뚜껑 등 핵심 디테일이 컷마다 드리프트하지만, 시트를 물리면 고정됨.
+⚠️ codex `-i <FILE>...` 는 variadic → 스크립트가 **프롬프트를 -i 앞에** 둔다(안 그러면 프롬프트가 이미지로 흡수). 상세페이지 적용 가이드는 `comad-brand-factory/references/ecommerce-detailpage-playbook.md` §F-2.
+
 ### Step 7: 결과 확인 + 표시
 
 1. 파일 존재 확인
 2. `file {target_image_path}` 으로 해상도/포맷 출력
 3. **Read** 도구로 이미지 표시 (사용자에게 시각적 피드백)
 4. 저장 경로를 사용자에게 알림
+5. **taste critique (Step 4 에서 taste 연동을 탔다면)**: Read 한 이미지를 comad-taste **S3** 로 채점 — 6축(`taste-rubric.md`) + anti-slop. 24/30 미만이면 구체 결함 3가지를 명시하고 Step 8 REFINE 으로 자동 진입(최대 3라운드, 사용자에게 라운드마다 점수 보고).
 
 ### Step 8: MODE_REFINE 루프 대기
 
@@ -209,6 +233,10 @@ bash "$HOME/.claude/skills/comad-image/scripts/imagen.sh" \
 ---
 
 ## 다른 스킬과의 연결
+
+### comad-taste (Taste Layer) 와의 관계
+- 미감 중요 모드에서 **S0(design-dna 아키타입 + swipe 레퍼런스 주입) → 생성 → S3(6축 채점) → REFINE** 루프를 탄다 (Step 4·7 참조).
+- 이미지엔 render 단계가 불필요 — 산출 PNG 를 그대로 Read 해서 채점.
 
 ### comad-motion (영상 제작) 과의 관계
 - `comad-motion` 이 씬별 이미지가 필요하면 `comad-image` 를 호출
@@ -239,6 +267,8 @@ bash "$HOME/.claude/skills/comad-image/scripts/imagen.sh" \
 ## Scripts
 
 - `scripts/imagen.sh` — feature flag 확인·활성화 + Codex `/imagen` 호출 + 후처리 금지 가드 + SHA1 검증
+- `scripts/imagen-ref.sh` — 레퍼런스 이미지(`-i`) 기반 생성. 제품 SKU 일관성용 (멀티앵글 시트 → 파생). 검증됨 2026-06-02
+- `references/ecommerce-product-shot.md` — 이커머스 제품컷 카테고리별 라이팅·구도 프리셋
 
 ---
 

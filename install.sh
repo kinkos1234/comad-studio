@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — copy this repo's 5 visual/media skills into ~/.claude/skills/.
+# install.sh — copy this repo's 6 visual/media skills into ~/.claude/skills/.
 #
 # Safe to re-run: overwrites existing files (takes a .bak-<ts> before each).
 # Does NOT touch ~/.claude/settings.json (skills auto-discover via filesystem).
@@ -13,7 +13,7 @@ TS="$(date -u +%Y%m%dT%H%M%SZ)"
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*" >&2; }
 
-SKILLS=(comad-image comad-motion comad-pptx comad-infographic comad-app-prototype)
+SKILLS=(comad-image comad-motion comad-pptx comad-infographic comad-app-prototype comad-brand-factory)
 
 mkdir -p "$TARGET/skills"
 
@@ -40,10 +40,10 @@ done
 find "$TARGET/skills" \( -name "*.sh" -o -name "*.cmd" \) \( \
        -path "*/comad-image/*" -o -path "*/comad-motion/*" -o \
        -path "*/comad-pptx/*" -o -path "*/comad-infographic/*" -o \
-       -path "*/comad-app-prototype/*" \) -exec chmod +x {} +
+       -path "*/comad-brand-factory/*" -o -path "*/comad-app-prototype/*" \) -exec chmod +x {} +
 
 echo
-log "✅ install complete. 5 visual/media skills installed."
+log "✅ install complete. 6 visual/media skills installed."
 echo
 cat <<EOF
 Next steps:
@@ -60,5 +60,5 @@ Next steps:
 
 3. Sister repos (optional):
      https://github.com/kinkos1234/comad-world             (8 core modules)
-     https://github.com/kinkos1234/comad-world-extensions  (9 hooks + 5 skills)
+     https://github.com/kinkos1234/comad-world-extensions  (15 skills + hooks)
 EOF

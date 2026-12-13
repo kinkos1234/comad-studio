@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# doctor.sh — diagnose dependencies for comad-studio's 5 skills.
+# doctor.sh — diagnose dependencies for comad-studio's 6 skills.
 #
 # Exits 0 on full readiness, 1 if any required dependency missing.
 
@@ -57,7 +57,7 @@ fi
 echo
 echo "──────────────────────────────"
 if [ $missing -eq 0 ]; then
-  printf '\033[1;32m✅ all dependencies present\033[0m — 5 skills ready to use.\n'
+  printf '\033[1;32m✅ all dependencies present\033[0m — 6 skills ready to use.\n'
   exit 0
 else
   printf '\033[1;31m⚠️  %d dependency gap(s)\033[0m — install above before triggering skills.\n' "$missing"

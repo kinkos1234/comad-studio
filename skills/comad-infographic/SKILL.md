@@ -1,6 +1,6 @@
 ---
 name: comad-infographic
-description: 숫자·비교·플로우 시각화 인포그래픽을 HTML 로 생성하는 스킬. 단일 숫자 강조 (metric hero) · 비교 (before/after · A/B) · 타임라인 · 플로우 차트 · 맵 4종 패턴 제공. Pretendard (본문) + Inter (숫자 전용) 하이브리드 타이포그래피. 트리거 — 한국어 "인포그래픽 만들어줘, 수치 시각화, 통계 그래픽, 차트 만들어줘, 비교 그래픽, 타임라인 만들어줘, before/after 시각화, 숫자 강조 포스터"; 영어 "infographic, data visualization, stats graphic, comparison chart, timeline, metric hero, before-after visual". 출력 — HTML (SVG 차트 + Pretendard/Inter) · PNG (Playwright 스냅샷) · PDF. Phase 2B. huashu-design Personal-Use 준수.
+description: "숫자·통계 인포그래픽 — 메트릭 히어로·before/after 비교·타임라인·수치 맵을 HTML(인라인 SVG+Pretendard/Inter) 한 페이지로 만들고 PNG/PDF 로 뽑는다. 도식·다이어그램·구조도 SVG 1장은 infographic-creator. 트리거: 숫자 인포그래픽, 통계 인포그래픽, 수치 시각화, 통계 그래픽, 비교 그래픽, before/after 시각화, 숫자 강조 포스터, stats graphic, metric hero."
 ---
 
 # §0 정체성 (comad-infographic)
@@ -17,7 +17,7 @@ description: 숫자·비교·플로우 시각화 인포그래픽을 HTML 로 생
 
 ---
 
-# 5 패턴 (template/)
+# 5 패턴 (명세 — `templates/` 는 비어 있음: Claude 가 아래 스펙대로 HTML 을 직접 작성한다)
 
 | 패턴 | 파일 | 용도 | 시각 스펙 |
 |---|---|---|---|
@@ -33,11 +33,16 @@ description: 숫자·비교·플로우 시각화 인포그래픽을 HTML 로 생
 
 1. **데이터 인텐트** — 사용자 한 문장 → "수치 / 비교 / 타임라인 / 플로우 / 맵" 분류
 2. **템플릿 선택** — 5 패턴 중 선택
+2b. **taste S0 (2026-07-10)** — `comad-taste/references/design-dna.md` 아키타입 주입 (기본: 대외용=B Light Editorial, 대시보드성=E Dense Utility, 브랜드 맥락이면 DESIGN.md 병합 — `design-md-bridge.md`). 색 4종 기본값은 아키타입/브랜드 토큰이 오버라이드.
 3. **데이터 주입** — JSON 또는 인라인으로 값·라벨 넣기
 4. **Pretendard/Inter 폰트 적용** — CDN 링크 + font-family 분리
-5. **SVG 차트 렌더링** — 필요 시 `engine/chart-svg.js` 로 동적 생성
-6. **Playwright PNG 스냅샷** — `scripts/export-png.sh` 로 1440×900 스냅
+5. **SVG 렌더링 — 라우팅 (2026-09-03)**
+   - 막대·선·비율·숫자 강조 등 **수치 차트** → Claude 가 인라인 SVG 를 직접 작성 (D3·Chart.js 금지)
+   - 플로우·구조도·관계도 등 **도식 성격** 요소 → `infographic-creator` 로 위임: DSL 작성 → `~/.claude/skills/infographic-creator/scripts/render.mjs <dsl> <outdir>` → 나온 `.svg` 를 페이지에 인라인. (구 `engine/chart-svg.js` 는 존재하지 않음 — 이 경로로 대체)
+6. **PNG/PDF 스냅** — `scripts/export-png.mjs <input.html> [out.png] --width 1440 --height 900 [--full] [--pdf out.pdf]` (헤드리스 Chromium, 폰트 로드 대기, 2x scale 기본). console error 가 있으면 exit 2 — 원인 수정 후 재스냅
 7. **Gate-A** — 핵심 숫자가 72px+ 이고 inter-based 인지 자동 체크
+7b. **Gate-T (taste)** — 스냅 PNG 를 Read → comad-taste S3 6축 채점 + anti-slop. **24/30 미만이면 구체 결함 명시 후 재생성 (최대 3라운드).** 점수 로그를 결과 보고에 포함.
+7c. **Gate-V (ssen 데이터시각화 규율, 2026-07-14)** — 생성 **전** `comad-taste/references/ssen-dataviz-heuristics.md` 를 Read 해 강제 적용하고, Gate-T 채점 시 같은 문서를 스캔 축에 포함: 범주형 값 내림차순 정렬(§3) · 2색 규칙 — 중요 계열만 강조색·나머지 회색조(§4) · 색에 +/− 의미 금지, 빨강=하락 오독 주의(§2) · 음수 섞이면 굵은 0 기준선 + 라벨 하단 배치(§4) · 단위·축·출처 명시(§1) · 원수치에서 파생지표(밀도·변동률) 계산해 추가(§7). **복합 케이스**(포트폴리오·랜딩·리포트에 차트 임베드)에도 동일 적용 — 라우팅 기준은 comad-taste S3 "크리틱 소스 라우팅" 테이블. 검증: 2026-07-14 파일럿 샘플(`~/Pictures/comad-taste-pilot/2026-07-14/`).
 8. **저장** — `outputs/YYYY-MM-DD/{slug}.{html,png}`
 
 ---
@@ -45,17 +50,14 @@ description: 숫자·비교·플로우 시각화 인포그래픽을 HTML 로 생
 # 사용법
 
 ```bash
-# metric hero
-~/.claude/skills/comad-infographic/scripts/build.sh metric-hero \
-  --title "이번 분기 성장률" --value "+320%" --label "전년 동기 대비" \
-  --color positive
+# HTML 은 Claude 가 직접 작성 (build.sh 없음 — 5 패턴 명세 준수)
 
-# before/after
-~/.claude/skills/comad-infographic/scripts/build.sh before-after \
-  --data data.json --title "v1 vs v2 전환율"
+# 도식 요소가 필요하면 (infographic-creator 위임)
+~/.claude/skills/infographic-creator/scripts/render.mjs flow.dsl outputs/YYYY-MM-DD/   # → flow.svg 를 인라인
 
-# PNG export
-~/.claude/skills/comad-infographic/scripts/export-png.sh <input.html>
+# PNG / PDF export
+~/.claude/skills/comad-infographic/scripts/export-png.mjs outputs/YYYY-MM-DD/slug.html
+~/.claude/skills/comad-infographic/scripts/export-png.mjs slug.html slug.png --full --pdf slug.pdf
 ```
 
 ---
@@ -88,5 +90,5 @@ h1 {
 # 상태
 
 - Phase 2B · Gate A/B/C/D PASS 후 진입
-- 현재 버전: **v0.1.0 stub** (SKILL.md + 5 패턴 명세. 실제 template HTML 은 W4 착수 시 구현)
+- 현재 버전: **v0.1.1** — SKILL.md + `scripts/export-png.mjs`(2026-09-03 신설). template HTML·build.sh 는 미구현(명세대로 직접 작성). 도식은 infographic-creator 가 담당
 - Pretendard + Inter 하이브리드 원칙 문서화 완료

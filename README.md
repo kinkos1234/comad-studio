@@ -2,7 +2,7 @@
 
 코마드월드(`~/.claude/`) 위에 얹는 **산출물 생성 스튜디오**. Codex CLI 와 ffmpeg/Playwright/pptxgenjs 를 활용해서 한 문장 트리거로 이미지·영상·슬라이드·인포그래픽·앱 프로토타입을 뽑아낸다.
 
-설치하면 다음 5종 스킬이 붙는다.
+설치하면 다음 6종 스킬이 붙는다.
 
 | 스킬 | 출력 | 핵심 의존성 |
 |---|---|---|
@@ -11,11 +11,16 @@
 | `comad-pptx` | PPTX (LAYOUT_WIDE 13.333×7.5", 슬라이드별 Codex /imagen) | Codex CLI, Node.js (pptxgenjs) |
 | `comad-infographic` | HTML + PNG / PDF (4 패턴: metric hero · before/after · timeline · flow) | Playwright |
 | `comad-app-prototype` | HTML (iOS · Android · macOS · Browser 프레임 4종, flow + overview 듀얼) | Playwright |
+| `comad-brand-factory` | 브랜드 가이드·이미지·영상·웹 납품 패키지 | Bash, zip, 개별 제작 도구 |
+
+게임의 기획·제작·출시 체크리스트는 [Comad Game Studio](https://github.com/kinkos1234/comad-world/tree/main/docs/game-studio)에서 관리한다.
 
 > "산출물 스튜디오" 가 컨셉. 능동적 생성기 (사용자/Claude 가 명시적 호출).
 > "조용한 가드" 계열은 자매 레포 [comad-world-extensions](https://github.com/kinkos1234/comad-world-extensions) 참고.
 
 ## 설치
+
+클릭 검증과 PNG 내보내기에는 설치 후 `npm install --prefix ~/.claude/skills playwright` 및 `~/.claude/skills/node_modules/.bin/playwright install chromium`이 필요하다.
 
 ```bash
 git clone https://github.com/kinkos1234/comad-studio ~/Programmer/01-comad/comad-studio
@@ -23,7 +28,7 @@ cd ~/Programmer/01-comad/comad-studio
 ./install.sh
 ```
 
-`install.sh` 가 5종 스킬을 `~/.claude/skills/` 로 복사한다 (기존 파일은 `.bak-<UTC>` 백업 후 덮어쓰기). 재실행 안전.
+`install.sh` 가 6종 스킬을 `~/.claude/skills/` 로 복사한다 (기존 파일은 `.bak-<UTC>` 백업 후 덮어쓰기). 재실행 안전.
 
 설치 후 `./doctor.sh` 로 의존성 상태 점검 권장.
 
@@ -68,7 +73,7 @@ cd ~/Programmer/01-comad/comad-studio
 | 레포 | 성격 | 설치 |
 |---|---|---|
 | [comad-world](https://github.com/kinkos1234/comad-world) | 8개 핵심 모듈 (brain·browse·ear·eye·photo·sleep·voice + create-comad) | `./install.sh` |
-| [comad-world-extensions](https://github.com/kinkos1234/comad-world-extensions) | 9 hooks + 5 skills (자가진화/QA/메모리/병렬 외주) | `./install.sh` |
-| **comad-studio** (이 레포) | 5 visual/media 생성 스킬 | `./install.sh` |
+| [comad-world-extensions](https://github.com/kinkos1234/comad-world-extensions) | 15 skills + hooks (자가진화/QA/메모리/병렬 외주) | `./install.sh` |
+| **comad-studio** (이 레포) | 6 visual/media 생성 스킬 | `./install.sh` |
 
 세 레포 독립적, 어느 것만 깔아도 작동. 모두 깔면 가장 풍부한 워크플로우.

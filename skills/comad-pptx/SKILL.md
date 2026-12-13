@@ -1,6 +1,6 @@
 ---
 name: comad-pptx
-description: 고품질 PPTX 생성 스킬 — Codex /imagen 으로 슬라이드 한 장씩 이미지 생성 후 pptxgenjs 로 LAYOUT_WIDE PPTX 조립. 디자인 품질은 Codex 이미지 그대로 · 편집은 overlay 텍스트 또는 spec 수정 후 재생성. 트리거 — 한국어 "PPT 만들어줘, 슬라이드 만들어줘, 발표자료, PPT 로 뽑아줘, 프리젠테이션, deck 만들어줘, 파워포인트, 기획안 PPT, 마케팅 덱, 릴리스 슬라이드"; 영어 "create pptx, make slides, pitch deck, presentation slides, export pptx, slide deck, marketing deck, investor deck". 출력 — pptx (LAYOUT_WIDE 13.333×7.5") 각 슬라이드 이미지 기반. Phase 1C.
+description: "Codex /imagen 으로 슬라이드 이미지를 만들고 pptxgenjs 로 LAYOUT_WIDE PPTX 조립. 트리거: PPT 만들어줘, 슬라이드 만들어줘, 파워포인트, 기획안 PPT, pptx 로 뽑아줘, create pptx, pitch deck, export pptx. HTML 발표 덱은 deck-factory."
 ---
 
 # §0 정체성 (comad-pptx · image-first)
@@ -46,6 +46,16 @@ output.pptx
 각 타입마다 prompt skeleton + variable slots (`{title}`, `{palette}`, ...).
 
 ---
+
+# taste 연동 (2026-07-10)
+
+- **Spec 작성 시 (S0)**: `deck.style`/`palette` 를 임의로 정하지 말고 `comad-taste/references/design-dna.md` 아키타입 1개에서 도출 (브랜드 덱이면 DESIGN.md 병합 — `design-md-bridge.md`). 아키타입의 anti 목록을 각 슬라이드 프롬프트 Anti-Patterns 에 삽입.
+- **빌드 후 (Gate-T)**: 생성된 slide-N.png 를 Read → comad-taste S3 6축 채점. 24/30 미만 슬라이드만 spec 수정 후 재생성 (경로 A). 덱 전체 재생성 금지 — 미달 슬라이드 단위로.
+
+# 공냥 킷 연동 (2026-07-12)
+
+- 슬라이드 프롬프트 작성 시 `references/imagen-prompts.md` skeleton 과 함께 `~/.claude/skills/image-prompt/SKILL.md` 의 **C12 프레젠테이션/슬라이드 덱 플레이북**을 병행 참조 — 덱 DNA 블록(전 슬라이드 공통 룩 고정)·16:9 고정·슬라이드 타입별 레이아웃 문법. 특히 **한글 카피가 들어가는 슬라이드는 킷의 Text-in-image 규칙**(headline/caption 위치 지정 + "All text appears once..." 가드)을 프롬프트에 포함 — 한글 직접 베이크가 가능해져(2026-07-11 실증) overlay 텍스트 의존을 줄인다.
+- 컴파일된 슬라이드 프롬프트는 생성 전 `node ~/.claude/skills/image-prompt/scripts/check_prompt.mjs <파일>` 로 검증 (`ok:true`).
 
 # 사용법
 

@@ -1,6 +1,6 @@
 ---
 name: comad-motion
-description: 한 문장으로 완성된 영상(MP4/GIF) 생성 스킬. HTML 애니메이션 → Playwright 녹화 → ffmpeg 후처리 → SFX+BGM 믹싱. Stage+Sprite 시간축 엔진 (inline React), 25fps 기본 + 60fps minterpolate 업스케일 + 2-pass palette GIF. 트리거 — 한국어 "영상 만들어, 모션, 애니메이션 만들어, 하이라이트 영상, 회고 영상, 릴리스 영상, 스킬 소개 영상, 홍보 영상, MP4 로 뽑아줘, GIF 로 뽑아줘, 영상 뽑아줘"; 영어 "motion design, make video, animate this, create animation, export MP4, render GIF, promo video, release animation, hero animation, showcase video, product demo video". 출력 — 10-60초 MP4 + 선택적 GIF. 오디오 — BGM 6곡(tech/ad/tutorial/educational + 변형) · SFX 20+ · 주파수 분리 (lowpass 4000 BGM / highpass 800 SFX / normalize=0).
+description: "HTML 애니메이션 → Playwright 녹화 → ffmpeg 후처리 → SFX+BGM 믹싱으로 10~60초 MP4/GIF 영상을 생성. 트리거: 영상 만들어, 모션, 애니메이션 만들어, 하이라이트/회고/릴리스/홍보 영상, MP4·GIF 로 뽑아줘, make video, animate this, promo video, render GIF."
 credits: ~/.claude/skills/LICENSE_STANCE.md — architectural patterns inspired by huashu-design, independently reimplemented from spec.
 ---
 
@@ -49,6 +49,8 @@ credits: ~/.claude/skills/LICENSE_STANCE.md — architectural patterns inspired 
 | Playwright 녹화 + ffmpeg 후처리 | `references/video-export.md` |
 | **씬별 이미지 생성** (comad-image 연동 · Ken Burns · 스타일 DNA) | **`references/imagery.md`** |
 | Pixabay CC0 음원 조달 | `assets/bgm/LICENSES.md` · `assets/sfx/LICENSES.md` |
+| **정적 미감 토큰** (색·타입·아키타입 — 씬 디자인의 기반) | `comad-taste/references/design-dna.md` (+ 브랜드 작업이면 `design-md-bridge.md`) |
+| 웹페이지 안에 심는 인터랙티브 모션 (영상 아님) | comad-taste S1 동적 웹사이트 경로 + gsap-* 스킬 — **이 스킬 범위 아님** (이건 MP4/GIF 전용) |
 
 ### comad-image 와의 통합
 

@@ -35,34 +35,53 @@ TARGET_DIR=$(dirname "$TARGET_PATH")
 mkdir -p "$TARGET_DIR"
 
 # 3) 프롬프트 본문 + 후처리 금지 가드 조합
+# codex 0.128+ : `/imagen` 슬래시 커맨드는 TUI 전용 — exec 모드에선 인식 못 함
+# (에이전트가 codex --help 만 출력하고 실패). 자연어 지시로 에이전트의 내장 AI
+# 이미지 생성 도구를 직접 쓰게 한다.
 PROMPT_BODY=$(cat "$PROMPT_FILE")
 
 CODEX_PROMPT=$(cat <<EOF
-/imagen ${PROMPT_BODY}
+Generate exactly one image using your built-in AI image-generation tool, from the
+description below. Do NOT draw it with ImageMagick / SVG / canvas / code — you must
+use the AI image model.
 
-저장 규칙 (반드시 준수):
-- 생성된 원본 이미지 파일을 ${TARGET_PATH} 에 **그대로 복사**만 할 것
-- sips, ImageMagick, Pillow, 그 외 어떤 후처리(크롭/리사이즈/재인코딩/알파 조작)도 **절대 금지**
-- 생성 원본(~/.codex/generated_images/... 하위)과 저장 파일의 sha1 해시가 **반드시 일치**해야 함
-- 복사 후 shasum 으로 두 파일 해시 확인하여 출력할 것
+Description:
+${PROMPT_BODY}
+
+After the image is generated, copy the generated original PNG (it appears under
+~/.codex/generated_images/) to this exact path:
+  ${TARGET_PATH}
+Rules:
+- Copy byte-for-byte. No crop / resize / re-encode / alpha edit / any post-processing.
+- Verify with shasum that the generated original and ${TARGET_PATH} have an identical
+  sha1, and print both hashes.
 EOF
 )
 
 # 4) codex exec 호출
-LOG_FILE=$(mktemp -t imagen-log.XXXXXX)
-echo "[imagen.sh] calling codex /imagen — target: $TARGET_PATH"
+LOG_FILE=$(mktemp -t imagen-log)
+STAMP=$(mktemp -t imagen-stamp)   # 이 시각 이후 생성된 이미지 추적용 마커
+GEN_DIR="$HOME/.codex/generated_images"
+echo "[imagen.sh] calling codex (AI image gen) — target: $TARGET_PATH"
 echo "[imagen.sh] log: $LOG_FILE"
 
 if ! codex exec \
     --skip-git-repo-check \
     --dangerously-bypass-approvals-and-sandbox \
-    "$CODEX_PROMPT" > "$LOG_FILE" 2>&1; then
+    "$CODEX_PROMPT" > "$LOG_FILE" 2>&1 < /dev/null; then
   echo "ERROR: codex exec failed. See log: $LOG_FILE" >&2
   tail -50 "$LOG_FILE" >&2
   exit 4
 fi
 
-# 5) 결과 파일 존재 확인
+# 5) 결과 파일 — 에이전트가 TARGET 으로 복사 못 했으면 생성분에서 자동 회수.
+if [[ ! -f "$TARGET_PATH" ]]; then
+  NEWEST=$(find "$GEN_DIR" -name '*.png' -type f -newer "$STAMP" 2>/dev/null | head -n1)
+  if [[ -n "$NEWEST" && -f "$NEWEST" ]]; then
+    echo "[imagen.sh] agent didn't copy — recovering generated image: $NEWEST"
+    cp "$NEWEST" "$TARGET_PATH"
+  fi
+fi
 if [[ ! -f "$TARGET_PATH" ]]; then
   echo "ERROR: target file not created: $TARGET_PATH" >&2
   echo "--- codex log tail ---" >&2

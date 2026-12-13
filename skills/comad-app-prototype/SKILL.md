@@ -37,7 +37,7 @@ description: "모바일·웹·데스크톱 앱 UI 프로토타입을 HTML 로 �
 4. **콘텐츠 구성** — 스크린 N 개 병렬 (Overview) 또는 순차 (Flow)
 5. **인터랙션 스크립트** — Flow 모드만: 탭 자동 전환 (setInterval) 또는 스크롤 시연. 모션 넣을 땐 design-dna **MOTION DNA** 토큰 + `gsap` 스킬(references/gsap-core.md) 패턴 (과한 전환 애니메이션 = anti-slop)
 6. **Playwright click-test** — `scripts/verify-click-test.mjs <output.html>` 로 3 항 검증: 진입(console error 0) / 탭 전환(활성 화면 DOM diff) / annotation 존재. 셀렉터 규약: 탭 `[data-tab]`, 화면 `[data-screen]`, 주석 `[data-annotation]` (생성 HTML 에 이 속성을 넣는다). exit 1 이면 산출물 보고 금지
-6b. **Gate-T (taste)** — 3b 를 탔다면 스크린샷 캡처 → comad-taste S3 6축 채점, 24/30 미만 재생성 (최대 3라운드)
+6b. **Gate-T (taste)** — 3b 를 탔다면 스크린샷 캡처 후 대비·텍스트 잘림·오버플로·정렬·타이포 위계 등 구체적 시각 결함만 부분 수정한다 (자체 채점 점수 맞추기 루프 금지, 최대 3라운드, 승인된 구도 보존)
 7. **산출물 저장** — `outputs/YYYY-MM-DD/{slug}.html`
 
 ---

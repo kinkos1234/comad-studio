@@ -37,7 +37,7 @@ INTAKE  →  STRATEGY  →  ASSETS  →  QA GATE  →  TASTE GATE  →  PACKAGE
 | 광고영상 | `comad-motion` | 15·30초 MP4 (+자막·BGM) |
 | 랜딩 | `design-shotgun` → `design-html` | 랜딩페이지 HTML |
 | QA | `comad-qa-evidence` (재활용) | qa 통과 기록 |
-| TASTE | `comad-taste` (S2~S5) | taste 채점 로그 (6축 ≥24/30) |
+| TASTE | `comad-taste` | 구체적 시각 결함 검수 로그 (`taste-log.md`) |
 
 ---
 
@@ -108,10 +108,10 @@ DESIGN.md 는 위 토큰을 `design-consultation` 포맷으로 정리. 이후 �
 ### Step 4b: TASTE GATE — 미감 검수 (2026-07-10 실장)
 
 QA GATE(기능: 동작하나·깨졌나) 통과본에 **comad-taste S2~S5**(미감: 좋아 보이나)를 적용한다:
-1. 시각 산출물(로고·이미지셋·카드뉴스·SNS 피드·랜딩)별로 렌더/Read → `comad-taste/references/taste-rubric.md` 6축 채점 + anti-slop 스캔.
-2. **통과 기준: 합계 ≥24/30 AND 모든 축 ≥3 AND 즉시탈락 0.** 미달이면 구체 결함 3가지를 명시하고 해당 스킬 재호출로 재생성 (최대 3라운드 — comad-taste S4 규칙 승계).
-3. 점수 로그를 `{클라이언트}/taste-log.md` 에 산출물별로 기록 (v1→vN 점수 추이 포함). 이 파일이 없으면 TASTE GATE 를 건너뛴 것이다.
-4. 영상(comad-motion 산출물)은 자체 Gate C(5차원)로 갈음하되, 썸네일 프레임 1장은 6축 채점.
+1. 시각 산출물(로고·이미지셋·카드뉴스·SNS 피드·랜딩)별로 실제 렌더 결과를 Read 해 6축(컬러·타이포·여백·표면·신뢰감·차별성) 및 anti-slop 관점에서 구체적 시각 결함(잘림·대비 부족·정렬 깨짐·토큰 이탈)을 점검한다.
+2. **통과 기준: 가독성·규격·원본 보존 등 치명적 시각 결함 0건.** 자체 채점 점수는 참고값으로만 쓰며, 구체적인 결함이 확인된 산출물만 승인된 구도·카피를 보존한 채 부분 수정·재생성한다(최대 3라운드).
+3. 검수 및 결함 수정 내역을 `{클라이언트}/taste-log.md` 에 산출물별로 기록한다.
+4. 영상(comad-motion 산출물)은 자체 Gate C(5차원)와 썸네일 프레임 시각 결함 점검으로 확인한다.
 
 ### Step 5: PACKAGE — 납품 패키지
 
@@ -153,4 +153,4 @@ bash ${SKILL_DIR}/scripts/package.sh "<클라이언트-경로>"
 4. **컬러/폰트는 매 호출 프롬프트에 명시 주입** — "알아서 예쁘게"는 정합성 붕괴의 원인.
 5. **원본 보존** — 이미지 후처리 금지 규칙은 comad-image 의 것을 그대로 승계.
 6. Discord 채널 작업이면 결과 요약은 반드시 `mcp__discord__reply` 로 (CLAUDE.md 하드룰 #0).
-7. **TASTE GATE(Step 4b) 없이 PACKAGE 진입 금지** — `taste-log.md` 에 산출물별 24/30+ 기록이 있어야 납품. QA(동작) 와 TASTE(미감) 는 별개 게이트다.
+7. **TASTE GATE(Step 4b) 없이 PACKAGE 진입 금지** — `taste-log.md` 에 산출물별 시각 결함 검수 완료 기록이 있어야 납품한다. QA(동작) 와 TASTE(미감) 는 별개 게이트다.

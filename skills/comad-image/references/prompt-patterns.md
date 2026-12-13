@@ -278,4 +278,4 @@ GPT-Image 2.0 이 한국 문법을 해석하는 트리거 구문. 프롬프트 �
 
 ---
 
-**원본 소스**: `/Users/jhkim/Programmer/01-comad/image-prompt-ref/` — OpenAI-Image-Prompt.xlsx (1487 prompts), GPT-Image2.0-guide.docx, pdf/ (10 volumes), gpt/+codex/ (1518 reference images).
+**원본 소스**: `~/Programmer/01-comad/image-prompt-ref/` — OpenAI-Image-Prompt.xlsx (1487 prompts), GPT-Image2.0-guide.docx, pdf/ (10 volumes), gpt/+codex/ (1518 reference images).

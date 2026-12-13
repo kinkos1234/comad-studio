@@ -50,7 +50,7 @@ output.pptx
 # taste 연동 (2026-07-10)
 
 - **Spec 작성 시 (S0)**: `deck.style`/`palette` 를 임의로 정하지 말고 `comad-taste/references/design-dna.md` 아키타입 1개에서 도출 (브랜드 덱이면 DESIGN.md 병합 — `design-md-bridge.md`). 아키타입의 anti 목록을 각 슬라이드 프롬프트 Anti-Patterns 에 삽입.
-- **빌드 후 (Gate-T)**: 생성된 slide-N.png 를 Read → comad-taste S3 6축 채점. 24/30 미만 슬라이드만 spec 수정 후 재생성 (경로 A). 덱 전체 재생성 금지 — 미달 슬라이드 단위로.
+- **빌드 후 (Gate-T)**: 생성된 slide-N.png 를 Read 해 가독성·정렬·잘림·대비·오타 등 구체적이고 관찰 가능한 시각 결함을 점검한다(자체 점수 숫자 맞추기식 재생성 금지). 결함이 있는 슬라이드만 승인된 구도·문구를 보존한 채 spec 수정 후 부분 재생성한다(덱 전체 재생성 금지).
 
 # 공냥 킷 연동 (2026-07-12)
 

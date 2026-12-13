@@ -1,6 +1,6 @@
 # comad-studio
 
-코마드월드(`~/.claude/`) 위에 얹는 **산출물 생성 스튜디오**. Codex CLI 와 ffmpeg/Playwright/pptxgenjs 를 활용해서 한 문장 트리거로 이미지·영상·슬라이드·인포그래픽·앱 프로토타입을 뽑아낸다.
+코마드월드(Claude Code · Codex · Google Antigravity) 위에 얹는 **산출물 생성 스튜디오**. Codex CLI / 네이티브 이미지 도구와 ffmpeg/Playwright/pptxgenjs 를 활용해서 한 문장 트리거로 이미지·영상·슬라이드·인포그래픽·앱 프로토타입·브랜드 납품 패키지를 뽑아낸다.
 
 설치하면 다음 6종 스킬이 붙는다.
 
@@ -25,7 +25,8 @@
 ```bash
 git clone https://github.com/kinkos1234/comad-studio ~/Programmer/01-comad/comad-studio
 cd ~/Programmer/01-comad/comad-studio
-./install.sh
+./install.sh                # 기본: ~/.claude/skills/
+./install.sh --target all   # 설치된 Claude Code · Codex · Antigravity 전체 동기화
 ```
 
 `install.sh` 가 6종 스킬을 `~/.claude/skills/` 로 복사한다 (기존 파일은 `.bak-<UTC>` 백업 후 덮어쓰기). 재실행 안전.
@@ -72,8 +73,8 @@ cd ~/Programmer/01-comad/comad-studio
 
 | 레포 | 성격 | 설치 |
 |---|---|---|
-| [comad-world](https://github.com/kinkos1234/comad-world) | 8개 핵심 모듈 (brain·browse·ear·eye·photo·sleep·voice + create-comad) | `./install.sh` |
-| [comad-world-extensions](https://github.com/kinkos1234/comad-world-extensions) | 15 skills + hooks (자가진화/QA/메모리/병렬 외주) | `./install.sh` |
+| [comad-world](https://github.com/kinkos1234/comad-world) | 8개 핵심 모듈 + 3-Client Frontier-Lean 어댑터 | `./install.sh` |
+| [comad-world-extensions](https://github.com/kinkos1234/comad-world-extensions) | 26 engineering/continuity skills + Frontier-Lean core hooks | `./install.sh` |
 | **comad-studio** (이 레포) | 6 visual/media 생성 스킬 | `./install.sh` |
 
 세 레포 독립적, 어느 것만 깔아도 작동. 모두 깔면 가장 풍부한 워크플로우.
